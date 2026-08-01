@@ -1,0 +1,13 @@
+{
+  "name": "ronclosing-site",
+  "version": "1.0.0",
+  "private": true,
+  "description": "RONClosing marketing site — remote online notarization and signing dispatch for Florida closings",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
