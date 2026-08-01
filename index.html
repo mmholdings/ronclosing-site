@@ -80,7 +80,7 @@ p{font-size:16.5px}
 @media(max-width:600px){.nav .right a.sign{display:none}}
 
 /* hero — Proof: section pad-top 128, .grid_2col 1fr 1fr gap 48, left aligned */
-.hero{padding:128px 0 0}
+.hero{padding:128px 0 112px}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:center}
 @media(max-width:980px){.grid2{grid-template-columns:1fr;gap:40px}}
 .hero h1{margin-bottom:16px}
@@ -88,24 +88,21 @@ p{font-size:16.5px}
 .hero .micro{margin-top:24px;font-size:13.5px;color:var(--txt-2);display:flex;align-items:center;gap:9px;flex-wrap:wrap}
 .hero .micro svg{flex:none}
 
-/* right-hand product visual — 16:9, no fake browser chrome */
-.visual{position:relative;width:100%;aspect-ratio:16/9;border-radius:8px;overflow:hidden;
-  background:var(--bone);border:1px solid var(--line);display:grid;grid-template-columns:1.25fr 1fr}
-@media(max-width:520px){.visual{grid-template-columns:1fr;aspect-ratio:auto}}
-.visual .pane{padding:22px;background:#fff;border-right:1px solid var(--line);display:flex;flex-direction:column}
-.visual .cap{font-size:10.5px;letter-spacing:.13em;text-transform:uppercase;color:var(--txt-2);font-weight:600;margin-bottom:14px}
-.visual .ln{height:7px;border-radius:2px;background:#EAEAE3;margin-bottom:8px}
-.visual .ln.s{width:58%}.visual .ln.m{width:86%}
-.visual .sig{margin-top:auto;border:1.5px dashed var(--blue);border-radius:4px;padding:11px;
-  color:var(--blue);font-size:12px;font-weight:600;background:var(--blue-l);text-align:center}
-.visual .side{padding:18px;display:flex;flex-direction:column;gap:9px;background:var(--bone-2)}
-.visual .cam{aspect-ratio:4/3;border-radius:5px;background:linear-gradient(155deg,#1D2026,#040919);
-  display:flex;align-items:center;justify-content:center;position:relative;flex:none}
-.visual .cam .av{width:38px;height:38px;border-radius:50%;background:var(--blue)}
-.visual .cam .rec{position:absolute;top:8px;left:8px;font-size:9px;font-weight:700;letter-spacing:.1em;color:#FF6B6B;display:flex;align-items:center;gap:5px}
-.visual .cam .rec b{width:6px;height:6px;border-radius:50%;background:#FF6B6B;display:block}
-.chk{display:flex;align-items:center;gap:8px;font-size:11.5px;color:var(--txt)}
-.chk .ic{width:15px;height:15px;border-radius:50%;background:#E1F5EC;color:#0E9C63;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:800;flex:none}
+/* right-hand video block — 16:9, matches Proof's embed slot */
+.video{position:relative;width:100%;aspect-ratio:16/9;border-radius:8px;overflow:hidden;
+  background:linear-gradient(155deg,#16213A,#040919);border:1px solid rgba(4,9,25,.10);
+  box-shadow:0 18px 50px rgba(4,9,25,.16)}
+.video video,.video iframe{width:100%;height:100%;display:block;border:0;object-fit:cover}
+.video .ph{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;
+  cursor:default;text-align:center;padding:24px}
+.video .play{width:74px;height:74px;border-radius:50%;background:var(--blue);display:flex;align-items:center;justify-content:center;
+  box-shadow:0 8px 30px rgba(0,70,250,.45)}
+.video .play svg{margin-left:4px}
+.video .ph b{color:#fff;font-size:16.5px;font-weight:600;letter-spacing:-.01em}
+.video .ph span{color:#8C9BB8;font-size:13.5px;max-width:34ch;line-height:1.5}
+.video .badge{position:absolute;top:14px;left:14px;font-size:10.5px;font-weight:700;letter-spacing:.12em;
+  text-transform:uppercase;color:#7FA3FF;background:rgba(0,70,250,.16);border:1px solid rgba(0,70,250,.4);
+  padding:5px 10px;border-radius:3px}
 
 /* dark pricing band — Proof: header row + 3-col grid + centred link */
 .pband{background:var(--ink);color:#C6CBD6}
@@ -274,18 +271,12 @@ footer a:hover{color:#fff}
     </p>
   </div>
   <div>
-    <div class="visual">
-      <div class="pane">
-        <div class="cap">Mortgage &mdash; page 3 of 118</div>
-        <div class="ln m"></div><div class="ln"></div><div class="ln s"></div><div class="ln m"></div>
-        <div class="sig">Signature required &mdash; borrower</div>
-      </div>
-      <div class="side">
-        <div class="cam"><span class="rec"><b></b>REC</span><span class="av"></span></div>
-        <div class="chk"><span class="ic">&#10003;</span> Credential analysis</div>
-        <div class="chk"><span class="ic">&#10003;</span> Identity proofing</div>
-        <div class="chk"><span class="ic">&#10003;</span> Two witnesses present</div>
-        <div class="chk"><span class="ic">&#10003;</span> Session recording</div>
+    <div class="video" id="heroVideo">
+      <span class="badge">Product walkthrough</span>
+      <div class="ph">
+        <div class="play"><svg width="26" height="26" viewBox="0 0 24 24" fill="#fff"><path d="M8 5v14l11-7z"/></svg></div>
+        <b>See a closing run end to end</b>
+        <span>Order, identity, session, executed package &mdash; in about two minutes.</span>
       </div>
     </div>
   </div>
@@ -295,15 +286,15 @@ footer a:hover{color:#fff}
   <div class="pfeat">
     <h2>No subscriptions. Pay per closing.</h2>
     <div class="row">
+      <span><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#3FD99A" stroke-width="2.4"><circle cx="12" cy="12" r="9"/><path d="M8.5 12.5l2.5 2.5 4.5-5"/></svg> Refi, seller, and buyer packets</span>
       <span><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#3FD99A" stroke-width="2.4"><circle cx="12" cy="12" r="9"/><path d="M8.5 12.5l2.5 2.5 4.5-5"/></svg> Remote, hybrid, or in person</span>
-      <span><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#3FD99A" stroke-width="2.4"><circle cx="12" cy="12" r="9"/><path d="M8.5 12.5l2.5 2.5 4.5-5"/></svg> Fewer re-signings</span>
       <span><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#3FD99A" stroke-width="2.4"><circle cx="12" cy="12" r="9"/><path d="M8.5 12.5l2.5 2.5 4.5-5"/></svg> Full 10-year audit trail</span>
     </div>
   </div>
   <div class="pgrid">
-    <div class="pcard"><h4>Remote closing</h4><div class="sa">Statutory cap</div><div class="amt">$25</div><div class="per">per online notarial act &mdash; §117.275</div></div>
-    <div class="pcard"><h4>In-person signing</h4><div class="sa">Starts at</div><div class="amt">$10</div><div class="per">per notarial act &mdash; §117.05, plus travel</div></div>
-    <div class="pcard"><h4>Volume &amp; enterprise</h4><div class="sa">Custom</div><div class="amt">Quoted</div><div class="per">committed county coverage</div></div>
+    <div class="pcard"><h4>Seller packet</h4><div class="sa">Starts at</div><div class="amt">$75</div><div class="per">Deed, affidavits, 1099-S. 10&ndash;30 pages. Two witnesses handled.</div></div>
+    <div class="pcard"><h4>Buyer packet</h4><div class="sa">Starts at</div><div class="amt">$125</div><div class="per">Full purchase package. 80&ndash;120 pages, mortgage and deed.</div></div>
+    <div class="pcard"><h4>Refinance</h4><div class="sa">Starts at</div><div class="amt">$150</div><div class="per">100&ndash;150 pages. Right of rescission dated and tracked.</div></div>
   </div>
   <div class="more"><a href="#pricing">See full pricing details &rsaquo;</a></div>
 </div></div></div>
@@ -383,38 +374,38 @@ footer a:hover{color:#fff}
 <section><div class="wrap">
   <div class="center">
     <div class="eyebrow">Coverage</div>
-    <h2>Built for real estate, and only real estate</h2>
-    <p>RONClosing does not do general notary work. Every workflow here is a closing workflow.</p>
+    <h2>Three packets. That&rsquo;s the whole job.</h2>
+    <p>Refinances, buyer packets, and seller packets are 99% of what gets signed. The platform is built around those three and nothing else &mdash; no general notary work, no detours.</p>
   </div>
   <div class="uses">
     <div>
-      <h4>Purchase</h4>
+      <h4>Refinance</h4>
       <ul>
-        <li>Buyer closing packages</li>
-        <li>Seller packages &amp; deeds</li>
-        <li>Cash sales</li>
-        <li>Split signings, separate locations</li>
-        <li>Out-of-state and overseas sellers</li>
-      </ul>
-    </div>
-    <div>
-      <h4>Refinance &amp; equity</h4>
-      <ul>
-        <li>Conventional refinances</li>
-        <li>HELOCs and rescission handling</li>
+        <li>Conventional and cash-out refinances</li>
+        <li>Right of rescission dated and tracked</li>
+        <li>HELOCs and second mortgages</li>
         <li>Reverse mortgages</li>
-        <li>Loan modifications</li>
-        <li>Subordination agreements</li>
+        <li>Loan modifications and subordinations</li>
       </ul>
     </div>
     <div>
-      <h4>Commercial &amp; complex</h4>
+      <h4>Buyer packet</h4>
       <ul>
-        <li>Commercial closings</li>
-        <li>Entity signers &amp; authority documents</li>
-        <li>Construction draws</li>
-        <li>1031 exchange documents</li>
-        <li>Investor portfolios, multiple files</li>
+        <li>Full purchase closing packages</li>
+        <li>Mortgage, note, and lender affidavits</li>
+        <li>Cash purchases</li>
+        <li>Investor and entity buyers</li>
+        <li>Split signings across two locations</li>
+      </ul>
+    </div>
+    <div>
+      <h4>Seller packet</h4>
+      <ul>
+        <li>Deed with two subscribing witnesses</li>
+        <li>Seller affidavits and 1099-S</li>
+        <li>Out-of-state and overseas sellers</li>
+        <li>Mail-aways replaced with a remote session</li>
+        <li>Estate and trust sellers</li>
       </ul>
     </div>
   </div>
@@ -436,44 +427,45 @@ footer a:hover{color:#fff}
 <section id="pricing"><div class="wrap">
   <div class="center">
     <div class="eyebrow">Pricing</div>
-    <h2>Per closing. No platform minimum.</h2>
+    <h2>Per packet. No platform minimum.</h2>
     <p>You pay for closings you actually run. Statutory notarial fees are shown separately on every invoice, because the law caps them and your file should show it.</p>
   </div>
   <div class="price">
     <div class="tier">
-      <div class="nm">Remote closing</div>
-      <div class="amt">$25 <small>notarial act</small></div>
-      <div class="desc">The statutory maximum for an online notarial act in Florida, plus a per-closing platform fee.</div>
+      <div class="nm">Seller packet</div>
+      <div class="amt">$75 <small>remote</small></div>
+      <div class="desc">Deed, seller affidavits, and 1099-S. The shortest packet and the one that benefits most from closing remotely.</div>
       <ul>
-        <li>Recorded live A/V session</li>
-        <li>Credential analysis + identity proofing</li>
-        <li>Tamper-evident executed package</li>
-        <li>Journal + recording retained 10 years</li>
+        <li>10&ndash;30 pages</li>
+        <li>Two subscribing witnesses arranged</li>
+        <li>Out-of-state sellers, no mail-away</li>
+        <li>In person quoted by county</li>
       </ul>
     </div>
     <div class="tier hi">
-      <div class="nm">In-person signing</div>
-      <div class="amt">Quoted <small>per closing</small></div>
-      <div class="desc">A commissioned notary dispatched to the signer, priced by county, timing, and package size.</div>
+      <div class="nm">Buyer packet</div>
+      <div class="amt">$125 <small>remote</small></div>
+      <div class="desc">The full purchase package &mdash; mortgage, note, lender affidavits, and the deed if you're handling both sides.</div>
       <ul>
-        <li>Commission verified pre-assignment</li>
-        <li>Printing, travel, and return shipping</li>
-        <li>Same-night scan-back</li>
-        <li>Statutory act fees itemized separately</li>
+        <li>80&ndash;120 pages</li>
+        <li>Hybrid option cuts the table time</li>
+        <li>Split signings supported</li>
+        <li>In person quoted by county</li>
       </ul>
     </div>
     <div class="tier">
-      <div class="nm">Volume &amp; enterprise</div>
-      <div class="amt">Custom</div>
-      <div class="desc">For title operations closing at volume, with dedicated coverage and reporting.</div>
+      <div class="nm">Refinance</div>
+      <div class="amt">$150 <small>remote</small></div>
+      <div class="desc">The heaviest packet. Rescission dates are calculated and checked before the borrower ever signs.</div>
       <ul>
-        <li>Committed county coverage</li>
-        <li>Named notary bench</li>
-        <li>Bulk audit export</li>
-        <li>Priority after-hours dispatch</li>
+        <li>100&ndash;150 pages</li>
+        <li>Right of rescission dated and tracked</li>
+        <li>HELOC and reverse variants</li>
+        <li>In person quoted by county</li>
       </ul>
     </div>
   </div>
+  <p style="text-align:center;margin-top:28px;font-size:15px;color:var(--txt-2)">Closing at volume? <a href="#" onclick="openRole('title');return false" style="color:var(--blue);font-weight:500">Ask about committed county coverage</a> and a named notary bench.</p>
   <p style="text-align:center;margin-top:32px;font-size:14.5px;color:var(--txt-2)">Fla. Stat. §117.05 caps a traditional notarial act at $10 and §117.275 caps an online act at $25. Platform, travel, and closing-service fees are separate charges and are itemized as such.</p>
 </div></section>
 
@@ -536,6 +528,22 @@ footer a:hover{color:#fff}
 
 <script>
 var APP_URL = window.__APP_URL__ || "";
+
+// Hero video: set VIDEO_URL on the service and this slot renders the real thing.
+(function(){
+  var url = window.__VIDEO_URL__ || "", poster = window.__VIDEO_POSTER__ || "";
+  if(!url) return;
+  var box = document.getElementById("heroVideo");
+  if(!box) return;
+  if(/\.(mp4|webm|mov)(\?|$)/i.test(url)){
+    box.innerHTML = '<video controls playsinline preload="metadata"'
+      + (poster ? ' poster="'+poster+'"' : '') + ' src="'+url+'"></video>';
+  } else {
+    box.innerHTML = '<iframe src="'+url+'" title="RONClosing product walkthrough" '
+      + 'allow="accelerometer; autoplay; clipboard-write; encrypted-media; picture-in-picture" '
+      + 'allowfullscreen loading="lazy"></iframe>';
+  }
+})();
 
 var ROLES = [
   { id:"title", label:"Title &amp; Escrow",

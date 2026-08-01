@@ -11,6 +11,12 @@ const SITE = process.env.SITE_URL || 'https://www.ronclosing.com';
 // links straight into it instead of capturing a lead here. No code change.
 const APP_URL = (process.env.APP_URL || '').replace(/\/+$/, '');
 
+// Hero video. Set VIDEO_URL to an .mp4 (self-hosted or CDN) or a YouTube/Vimeo
+// embed URL and the hero slot renders it instead of the placeholder.
+// VIDEO_POSTER is an optional still frame for the mp4 case.
+const VIDEO_URL = (process.env.VIDEO_URL || '').trim();
+const VIDEO_POSTER = (process.env.VIDEO_POSTER || '').trim();
+
 // Leads land here. Point DATA_DIR at a mounted Railway volume so they
 // survive redeploys — otherwise the container filesystem is ephemeral.
 const DATA_DIR = process.env.DATA_DIR || path.join(ROOT, 'data');
@@ -141,7 +147,9 @@ const server = http.createServer((req, res) => {
 function inject(buf) {
   const html = buf.toString('utf8');
   return html.replace('<script>\nvar APP_URL',
-    `<script>\nwindow.__APP_URL__ = ${JSON.stringify(APP_URL)};\nvar APP_URL`);
+    `<script>\nwindow.__APP_URL__ = ${JSON.stringify(APP_URL)};\n` +
+    `window.__VIDEO_URL__ = ${JSON.stringify(VIDEO_URL)};\n` +
+    `window.__VIDEO_POSTER__ = ${JSON.stringify(VIDEO_POSTER)};\nvar APP_URL`);
 }
 
 server.listen(PORT, '0.0.0.0', () =>
