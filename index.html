@@ -252,7 +252,7 @@ footer a:hover{color:#fff}
 <nav class="nav"><div class="wrap">
   <a href="/" aria-label="RONClosing home"><img src="/logo.png" alt="RONClosing"></a>
   <div class="right">
-    <a class="sign" href="#" onclick="openRole();return false">Sign in</a>
+    <a class="sign" id="signinLink" href="https://accounts.ronclosing.com/sign-in">Sign in</a>
     <button class="btn btn-p btn-sm" onclick="openRole()">Get started</button>
   </div>
 </div></nav>
@@ -317,19 +317,16 @@ footer a:hover{color:#fff}
       <div class="ic"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#0046FA" stroke-width="2"><path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg></div>
       <h3>Remote closing</h3>
       <p>The full package executed in a recorded live audio-video session. Credential analysis and knowledge-based identity proofing run before the session opens. The signer can be in another state or another country; the notary stays in Florida, as the law requires.</p>
-      <div class="stat"><b>$25</b><span>Statutory cap per online notarial act &mdash; Fla. Stat. §117.275</span></div>
     </div>
     <div class="card">
       <div class="ic"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#0046FA" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6M9 14h6M9 18h4"/></svg></div>
       <h3>Hybrid closing</h3>
       <p>Disclosures and non-notarized documents are e-signed ahead of time. Only what needs a notarial certificate &mdash; the mortgage, the affidavits &mdash; goes into the session. Shorter appointment, far less printing, same audit trail.</p>
-      <div class="stat"><b>~40&ndash;90</b><span>Pages typically removed from the signing table</span></div>
     </div>
     <div class="card">
       <div class="ic"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#0046FA" stroke-width="2"><path d="M21 10c0 7-9 12-9 12s-9-5-9-12a9 9 0 1118 0z"/><circle cx="12" cy="10" r="3"/></svg></div>
       <h3>In-person signing</h3>
       <p>When the lender, the underwriter, or the recorder won't take a remote execution &mdash; or the signer simply can't &mdash; a screened, commissioned notary goes to the table. Same file, same tracking, same closer.</p>
-      <div class="stat"><b>$10</b><span>Statutory cap per in-person notarial act &mdash; Fla. Stat. §117.05</span></div>
     </div>
   </div>
 </div></section>
@@ -528,6 +525,8 @@ footer a:hover{color:#fff}
 
 <script>
 var APP_URL = window.__APP_URL__ || "";
+var SIGNIN_URL = window.__SIGNIN_URL__ || "https://accounts.ronclosing.com/sign-in";
+(function(){ var a=document.getElementById("signinLink"); if(a) a.href=SIGNIN_URL; })();
 
 // Hero video: set VIDEO_URL on the service and this slot renders the real thing.
 (function(){
@@ -589,7 +588,7 @@ function renderPanel(){
   if(APP_URL){
     p.innerHTML = '<h4>'+r.title+'</h4><p class="pd">'+r.blurb+'</p>'
       + '<a class="btn btn-p btn-w" href="'+APP_URL+'/sign-up?role='+r.id+'">'+r.cta+'</a>'
-      + '<p class="note">Already have an account? <a href="'+APP_URL+'/sign-in" style="color:#7FA3FF">Sign in</a></p>';
+      + '<p class="note">Already have an account? <a href="'+SIGNIN_URL+'" style="color:#7FA3FF">Sign in</a></p>';
     return;
   }
 

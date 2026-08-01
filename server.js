@@ -17,6 +17,12 @@ const APP_URL = (process.env.APP_URL || '').replace(/\/+$/, '');
 const VIDEO_URL = (process.env.VIDEO_URL || '').trim();
 const VIDEO_POSTER = (process.env.VIDEO_POSTER || '').trim();
 
+// Sign-in destination. Clerk's account portal is already live on this domain,
+// so that is the default. Override with SIGNIN_URL, or it follows APP_URL
+// automatically once the app itself is deployed.
+const SIGNIN_URL = (process.env.SIGNIN_URL || '').trim()
+  || (APP_URL ? APP_URL + '/sign-in' : 'https://accounts.ronclosing.com/sign-in');
+
 // Leads land here. Point DATA_DIR at a mounted Railway volume so they
 // survive redeploys — otherwise the container filesystem is ephemeral.
 const DATA_DIR = process.env.DATA_DIR || path.join(ROOT, 'data');
@@ -149,7 +155,8 @@ function inject(buf) {
   return html.replace('<script>\nvar APP_URL',
     `<script>\nwindow.__APP_URL__ = ${JSON.stringify(APP_URL)};\n` +
     `window.__VIDEO_URL__ = ${JSON.stringify(VIDEO_URL)};\n` +
-    `window.__VIDEO_POSTER__ = ${JSON.stringify(VIDEO_POSTER)};\nvar APP_URL`);
+    `window.__VIDEO_POSTER__ = ${JSON.stringify(VIDEO_POSTER)};\n` +
+    `window.__SIGNIN_URL__ = ${JSON.stringify(SIGNIN_URL)};\nvar APP_URL`);
 }
 
 server.listen(PORT, '0.0.0.0', () =>
