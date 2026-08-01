@@ -116,7 +116,7 @@ const server = http.createServer((req, res) => {
   if (p === '/' || p === '') p = '/index.html';
   const file = path.join(ROOT, path.normalize(p));
   if (!file.startsWith(ROOT)) return res.writeHead(403).end('Forbidden');
-  if (/^(server|package(-lock)?)\.js(on)?$|^signups\.jsonl$|\.env/i.test(path.basename(file)))
+  if (/^(server|leads|package(-lock)?)\.js(on)?$|^signups\.jsonl$|\.env/i.test(path.basename(file)))
     return res.writeHead(404).end('Not found');
 
   fs.readFile(file, (err, data) => {
