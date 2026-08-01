@@ -32,7 +32,7 @@ if (role) rows = rows.filter(r => r.role === role);
 if (since) rows = rows.filter(r => r.ts >= since);
 rows.sort((a, b) => String(b.ts).localeCompare(String(a.ts)));
 
-const COLS = ['ts', 'role', 'name', 'email', 'phone', 'company', 'county', 'commission', 'volume'];
+const COLS = ['ts', 'role', 'name', 'email', 'phone', 'company', 'zip', 'commission', 'volume'];
 
 if (flag('json')) {
   console.log(JSON.stringify(rows, null, 2));
@@ -49,7 +49,7 @@ if (flag('json')) {
   rows.forEach(r => {
     console.log(`${r.ts.slice(0, 16).replace('T', ' ')}  [${r.role}]  ${r.name} <${r.email}>`);
     const extra = [r.phone && `phone ${r.phone}`, r.company && `company ${r.company}`,
-      r.county && `counties ${r.county}`, r.commission && `commission ${r.commission}`,
+      r.zip && `zip ${r.zip}`, r.commission && `commission ${r.commission}`,
       r.volume && `volume ${r.volume}`].filter(Boolean);
     if (extra.length) console.log(`                     ${extra.join('  ·  ')}`);
   });

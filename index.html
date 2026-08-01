@@ -562,7 +562,7 @@ var ROLES = [
     title:"Loan Signing Agent",
     blurb:"Take remote and in-person real estate closings as a commissioned Florida notary.",
     cta:"Apply as a signing agent",
-    fields:["county","commission"] }
+    fields:["zip","commission"] }
 ];
 
 var picked = "title";
@@ -574,10 +574,10 @@ function renderRoles(){
 }
 
 function fieldHtml(f){
-  if(f==="county") return '<div class="fld"><label>Counties you cover</label><input name="county" placeholder="Seminole, Orange, Volusia"></div>';
-  if(f==="commission") return '<div class="fld"><label>FL commission number <span style="opacity:.6">(optional)</span></label><input name="commission" placeholder="HH 000000"></div>';
-  if(f==="company") return '<div class="fld"><label>Company</label><input name="company" placeholder="Company name"></div>';
-  if(f==="volume") return '<div class="fld"><label>Closings per month</label><select name="volume"><option value="">Select&hellip;</option><option>1&ndash;10</option><option>11&ndash;50</option><option>51&ndash;200</option><option>200+</option></select></div>';
+  if(f==="zip") return '<div class="fld"><label>ZIP code</label><input name="zip" required inputmode="numeric" autocomplete="postal-code" maxlength="10" pattern="\\d{5}(-\\d{4})?" title="5-digit ZIP, e.g. 32773" placeholder="32773"></div>';
+  if(f==="commission") return '<div class="fld"><label>FL notary commission number</label><input name="commission" required maxlength="12" pattern="[A-Za-z]{2} ?\\d{6}" title="Two letters and six digits, e.g. HH 407066" placeholder="HH 407066"></div>';
+  if(f==="company") return '<div class="fld"><label>Company</label><input name="company" required placeholder="Company name"></div>';
+  if(f==="volume") return '<div class="fld"><label>Closings per month</label><select name="volume" required><option value="">Select&hellip;</option><option>1&ndash;10</option><option>11&ndash;50</option><option>51&ndash;200</option><option>200+</option></select></div>';
   return "";
 }
 
@@ -600,7 +600,7 @@ function renderPanel(){
     +   '<div class="fld"><label>Email</label><input name="email" type="email" required placeholder="jane@example.com"></div>'
     + '</div>'
     + '<div class="f2">'
-    +   '<div class="fld"><label>Phone <span style="opacity:.6">(optional)</span></label><input name="phone" placeholder="(407) 555-0100"></div>'
+    +   '<div class="fld"><label>Phone</label><input name="phone" type="tel" required autocomplete="tel" placeholder="(407) 555-0100"></div>'
     +   r.fields.map(fieldHtml).slice(0,1).join("")
     + '</div>'
     + r.fields.map(fieldHtml).slice(1).join("")
