@@ -38,11 +38,12 @@
   --paper:#FFFFFF; --bone:#F3F3EE; --bone-2:#F9F9F7;
   --txt:#3D4453; --txt-2:#697184; --line:#E3E3DC; --line-d:rgba(255,255,255,.14);
   --sans:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;
-  --wrap:1200px;
+  --container:1400px; --gutter:48px;
 }
 html{scroll-behavior:smooth}
 body{font-family:var(--sans);background:var(--paper);color:var(--txt);line-height:1.6;-webkit-font-smoothing:antialiased;font-size:16px}
-.wrap{max-width:var(--wrap);margin:0 auto;padding:0 28px}
+.wrap{max-width:var(--container);margin:0 auto;padding:0 var(--gutter)}
+@media(max-width:720px){:root{--gutter:20px}}
 a{color:inherit}
 h1,h2,h3,h4{color:var(--ink);letter-spacing:-.03em}
 h1{font-size:clamp(38px,5.4vw,69px);font-weight:800;line-height:1.04}
@@ -69,52 +70,63 @@ p{font-size:16.5px}
 .btn-sm{font-size:14px;padding:10px 16px}
 .btn-w{width:100%}
 
-/* nav */
-.nav{position:sticky;top:0;z-index:60;background:rgba(255,255,255,.94);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
-.nav .wrap{display:flex;align-items:center;gap:36px;height:74px}
-.nav img{height:31px;width:auto;display:block}
-.nav .links{display:flex;gap:30px}
-.nav .links a{font-size:15px;color:var(--ink);text-decoration:none;font-weight:500;opacity:.82}
-.nav .links a:hover{opacity:1;color:var(--blue)}
-.nav .right{margin-left:auto;display:flex;align-items:center;gap:16px}
-.nav .right a.sign{font-size:15px;text-decoration:none;font-weight:500;color:var(--ink);opacity:.82}
-.nav .right a.sign:hover{opacity:1;color:var(--blue)}
-@media(max-width:980px){.nav .links{display:none}}
+/* nav — Proof: dark bar, 80px, logo left + single CTA right */
+.nav{background:var(--ink);position:sticky;top:0;z-index:60}
+.nav .wrap{display:flex;align-items:center;height:80px;padding:0 var(--gutter)}
+.nav img{height:32px;width:auto;display:block}
+.nav .right{margin-left:auto;display:flex;align-items:center;gap:20px}
+.nav .right a.sign{font-size:15px;text-decoration:none;font-weight:500;color:#C6CBD6}
+.nav .right a.sign:hover{color:#fff}
+@media(max-width:600px){.nav .right a.sign{display:none}}
 
-/* hero */
-.hero{padding:112px 0 84px;text-align:center}
-.pill{display:inline-flex;align-items:center;gap:9px;font-size:13px;font-weight:600;color:var(--blue);
-  background:var(--blue-l);padding:8px 16px;border-radius:99px;margin-bottom:28px}
-.pill .dot{width:6px;height:6px;border-radius:50%;background:var(--blue)}
-.hero .lede{font-size:clamp(17px,1.85vw,20px);color:var(--txt);max-width:66ch;margin:26px auto 0}
-.hero .cta{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-top:36px}
-.hero .micro{margin-top:20px;font-size:14px;color:var(--txt-2)}
+/* hero — Proof: section pad-top 128, .grid_2col 1fr 1fr gap 48, left aligned */
+.hero{padding:128px 0 0}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:center}
+@media(max-width:980px){.grid2{grid-template-columns:1fr;gap:40px}}
+.hero h1{margin-bottom:16px}
+.hero .lede{font-size:16px;color:var(--txt);margin-bottom:24px;max-width:52ch}
+.hero .micro{margin-top:24px;font-size:13.5px;color:var(--txt-2);display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.hero .micro svg{flex:none}
 
-/* product frame */
-.frame{margin:64px auto 0;max-width:960px;border:1px solid var(--line);border-radius:8px;overflow:hidden;
-  background:#fff;box-shadow:0 24px 70px rgba(4,9,25,.13)}
-.frame .bar{display:flex;align-items:center;gap:7px;padding:13px 18px;border-bottom:1px solid var(--line);background:var(--bone-2)}
-.frame .bar i{width:10px;height:10px;border-radius:50%;background:#CFCFC6;display:block}
-.frame .bar span{margin-left:12px;font-size:12.5px;color:var(--txt-2);font-family:ui-monospace,Menlo,monospace}
-.sess{display:grid;grid-template-columns:1.3fr 1fr}
-@media(max-width:780px){.sess{grid-template-columns:1fr}}
-.sess .doc{padding:28px;border-right:1px solid var(--line);text-align:left}
-.sess .doc .ttl{font-size:11.5px;letter-spacing:.13em;text-transform:uppercase;color:var(--txt-2);margin-bottom:16px;font-weight:600}
-.sess .doc .ln{height:8px;border-radius:2px;background:#EAEAE3;margin-bottom:10px}
-.sess .doc .ln.s{width:60%}.sess .doc .ln.m{width:88%}
-.sess .doc .sig{margin-top:22px;border:1.5px dashed var(--blue);border-radius:4px;padding:15px;
-  color:var(--blue);font-size:13.5px;font-weight:600;background:var(--blue-l)}
-.sess .side{padding:24px;text-align:left;display:flex;flex-direction:column;gap:13px}
-.cam{aspect-ratio:4/3;border-radius:6px;background:linear-gradient(155deg,#1D2026,#040919);
-  display:flex;align-items:center;justify-content:center;position:relative}
-.cam .av{width:54px;height:54px;border-radius:50%;background:var(--blue)}
-.cam .rec{position:absolute;top:11px;left:11px;font-size:10px;font-weight:700;letter-spacing:.11em;color:#FF6B6B;display:flex;align-items:center;gap:6px}
-.cam .rec b{width:7px;height:7px;border-radius:50%;background:#FF6B6B;display:block}
-.chk{display:flex;align-items:center;gap:10px;font-size:13.5px;color:var(--txt)}
-.chk .ic{width:19px;height:19px;border-radius:50%;background:#E1F5EC;color:#0E9C63;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;flex:none}
+/* right-hand product visual — 16:9, no fake browser chrome */
+.visual{position:relative;width:100%;aspect-ratio:16/9;border-radius:8px;overflow:hidden;
+  background:var(--bone);border:1px solid var(--line);display:grid;grid-template-columns:1.25fr 1fr}
+@media(max-width:520px){.visual{grid-template-columns:1fr;aspect-ratio:auto}}
+.visual .pane{padding:22px;background:#fff;border-right:1px solid var(--line);display:flex;flex-direction:column}
+.visual .cap{font-size:10.5px;letter-spacing:.13em;text-transform:uppercase;color:var(--txt-2);font-weight:600;margin-bottom:14px}
+.visual .ln{height:7px;border-radius:2px;background:#EAEAE3;margin-bottom:8px}
+.visual .ln.s{width:58%}.visual .ln.m{width:86%}
+.visual .sig{margin-top:auto;border:1.5px dashed var(--blue);border-radius:4px;padding:11px;
+  color:var(--blue);font-size:12px;font-weight:600;background:var(--blue-l);text-align:center}
+.visual .side{padding:18px;display:flex;flex-direction:column;gap:9px;background:var(--bone-2)}
+.visual .cam{aspect-ratio:4/3;border-radius:5px;background:linear-gradient(155deg,#1D2026,#040919);
+  display:flex;align-items:center;justify-content:center;position:relative;flex:none}
+.visual .cam .av{width:38px;height:38px;border-radius:50%;background:var(--blue)}
+.visual .cam .rec{position:absolute;top:8px;left:8px;font-size:9px;font-weight:700;letter-spacing:.1em;color:#FF6B6B;display:flex;align-items:center;gap:5px}
+.visual .cam .rec b{width:6px;height:6px;border-radius:50%;background:#FF6B6B;display:block}
+.chk{display:flex;align-items:center;gap:8px;font-size:11.5px;color:var(--txt)}
+.chk .ic{width:15px;height:15px;border-radius:50%;background:#E1F5EC;color:#0E9C63;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:800;flex:none}
+
+/* dark pricing band — Proof: header row + 3-col grid + centred link */
+.pband{background:var(--ink);color:#C6CBD6}
+.pband .inner{padding:80px 0}
+.pband h2{color:#fff;text-align:center}
+.pfeat{display:flex;flex-direction:column;align-items:center;gap:24px;margin-bottom:48px}
+.pfeat .row{display:flex;gap:32px;flex-wrap:wrap;justify-content:center}
+.pfeat .row span{display:flex;align-items:center;gap:8px;font-size:15px;color:#C6CBD6}
+.pgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+@media(max-width:900px){.pgrid{grid-template-columns:1fr}}
+.pcard{border:1px solid rgba(255,255,255,.16);border-radius:8px;padding:28px}
+.pcard h4{color:#fff;font-size:19px;margin-bottom:18px}
+.pcard .sa{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:#7C8496;font-weight:600;margin-bottom:6px}
+.pcard .amt{font-size:38px;font-weight:800;color:#fff;letter-spacing:-.03em;line-height:1}
+.pcard .per{font-size:14px;color:#8C94A6;margin-top:6px}
+.pband .more{text-align:center;margin-top:40px}
+.pband .more a{color:#7FA3FF;font-size:15.5px;font-weight:500;text-decoration:none}
+.pband .more a:hover{text-decoration:underline}
 
 /* sections */
-section{padding:92px 0}
+section{padding:80px 0}
 .center{text-align:center;max-width:60ch;margin:0 auto 56px}
 .center p{margin-top:18px;font-size:17.5px}
 .dark .center p{color:#AEB6C6}
@@ -241,60 +253,60 @@ footer a:hover{color:#fff}
 <body>
 
 <nav class="nav"><div class="wrap">
-  <a href="/" aria-label="RONClosing home"><img src="/logo-dark.png" alt="RONClosing"></a>
-  <div class="links">
-    <a href="#closings">Closings</a>
-    <a href="#audiences">Who it's for</a>
-    <a href="#how">How it works</a>
-    <a href="#pricing">Pricing</a>
-    <a href="#faq">FAQ</a>
-  </div>
+  <a href="/" aria-label="RONClosing home"><img src="/logo.png" alt="RONClosing"></a>
   <div class="right">
     <a class="sign" href="#" onclick="openRole();return false">Sign in</a>
     <button class="btn btn-p btn-sm" onclick="openRole()">Get started</button>
   </div>
 </div></nav>
 
-<div class="hero"><div class="wrap">
-  <div class="pill"><span class="dot"></span> Florida real estate closings &middot; Fla. Stat. §117.225</div>
-  <h1>Every closing.<br>Remote, hybrid,<br>or at the table.</h1>
-  <p class="lede">RONClosing is a Florida real estate closing platform for title companies, escrow officers, and lenders. Order a closing, and we handle scheduling, identity, execution, and the return package &mdash; whether your borrower is across town or across the country.</p>
-  <div class="cta">
-    <button class="btn btn-p" onclick="openRole()">Get started</button>
-    <a class="btn btn-s" href="#audiences">See how it works</a>
+<section class="hero"><div class="wrap"><div class="grid2">
+  <div>
+    <h1>Every closing.<br>Remote, hybrid,<br>or at the table.</h1>
+    <p class="lede">RONClosing lets title companies, escrow officers, and lenders order a Florida real estate closing in minutes &mdash; remote, hybrid, or in person. We handle scheduling, identity, execution, and the return package, whether your borrower is across town or across the country.</p>
+    <div class="btn-group">
+      <button class="btn btn-p" onclick="openRole()">Get started</button>
+      <a class="btn btn-s" href="mailto:hello@ronclosing.com">Talk to us</a>
+    </div>
+    <p class="micro">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#0046FA" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      Real estate closings only &middot; Commissioned Florida online notaries &middot; Fla. Stat. §117.225
+    </p>
   </div>
-  <p class="micro">Real estate closings only &middot; Commissioned Florida online notaries &middot; 10-year audit retention</p>
-
-  <div class="frame">
-    <div class="bar"><i></i><i></i><i></i><span>ronclosing.com/closing/live</span></div>
-    <div class="sess">
-      <div class="doc">
-        <div class="ttl">Mortgage &mdash; page 3 of 118</div>
-        <div class="ln m"></div><div class="ln"></div><div class="ln s"></div>
-        <div class="ln m"></div><div class="ln s"></div>
+  <div>
+    <div class="visual">
+      <div class="pane">
+        <div class="cap">Mortgage &mdash; page 3 of 118</div>
+        <div class="ln m"></div><div class="ln"></div><div class="ln s"></div><div class="ln m"></div>
         <div class="sig">Signature required &mdash; borrower</div>
       </div>
       <div class="side">
         <div class="cam"><span class="rec"><b></b>REC</span><span class="av"></span></div>
-        <div class="chk"><span class="ic">&#10003;</span> Credential analysis passed</div>
-        <div class="chk"><span class="ic">&#10003;</span> Identity proofing passed</div>
+        <div class="chk"><span class="ic">&#10003;</span> Credential analysis</div>
+        <div class="chk"><span class="ic">&#10003;</span> Identity proofing</div>
         <div class="chk"><span class="ic">&#10003;</span> Two witnesses present</div>
-        <div class="chk"><span class="ic">&#10003;</span> Session recording active</div>
+        <div class="chk"><span class="ic">&#10003;</span> Session recording</div>
       </div>
     </div>
   </div>
-</div></div>
+</div></div></section>
 
-<section class="dark" style="padding:76px 0"><div class="wrap">
-  <div class="center" style="margin-bottom:0">
+<div class="pband"><div class="wrap"><div class="inner">
+  <div class="pfeat">
     <h2>No subscriptions. Pay per closing.</h2>
+    <div class="row">
+      <span><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#3FD99A" stroke-width="2.4"><circle cx="12" cy="12" r="9"/><path d="M8.5 12.5l2.5 2.5 4.5-5"/></svg> Remote, hybrid, or in person</span>
+      <span><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#3FD99A" stroke-width="2.4"><circle cx="12" cy="12" r="9"/><path d="M8.5 12.5l2.5 2.5 4.5-5"/></svg> Fewer re-signings</span>
+      <span><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#3FD99A" stroke-width="2.4"><circle cx="12" cy="12" r="9"/><path d="M8.5 12.5l2.5 2.5 4.5-5"/></svg> Full 10-year audit trail</span>
+    </div>
   </div>
-  <div class="strip3">
-    <div class="it"><h4>Priced per file</h4><p>You pay when a closing runs. No seat licences, no platform minimum, no annual commitment.</p></div>
-    <div class="it"><h4>Statutory fees itemized</h4><p>Florida caps the notarial act itself. That line appears separately on every invoice, so your file shows it.</p></div>
-    <div class="it"><h4>One bench, two channels</h4><p>Remote and in-person closings come from the same verified notary bench, tracked in the same queue.</p></div>
+  <div class="pgrid">
+    <div class="pcard"><h4>Remote closing</h4><div class="sa">Statutory cap</div><div class="amt">$25</div><div class="per">per online notarial act &mdash; §117.275</div></div>
+    <div class="pcard"><h4>In-person signing</h4><div class="sa">Starts at</div><div class="amt">$10</div><div class="per">per notarial act &mdash; §117.05, plus travel</div></div>
+    <div class="pcard"><h4>Volume &amp; enterprise</h4><div class="sa">Custom</div><div class="amt">Quoted</div><div class="per">committed county coverage</div></div>
   </div>
-</div></section>
+  <div class="more"><a href="#pricing">See full pricing details &rsaquo;</a></div>
+</div></div></div>
 
 <section class="bone" style="padding:44px 0"><div class="wrap"><div class="compliance">
   <div class="item"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#0046FA" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg> <b>$25,000</b> RON bond &amp; E&amp;O</div>
