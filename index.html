@@ -544,9 +544,12 @@ var SIGNIN_URL = window.__SIGNIN_URL__ || "https://accounts.ronclosing.com/sign-
   if(!box) return;
   if(/\.(mp4|webm|mov)(\?|$)/i.test(url)){
     var caps = window.__VIDEO_CAPTIONS__ || "";
-    box.innerHTML = '<video controls playsinline preload="metadata" crossorigin="anonymous"'
+    // No `default` on the track: the film already carries burned-in captions,
+    // so a showing-by-default WebVTT track renders the same line twice.
+    // The track stays available so viewers can still turn captions on.
+    box.innerHTML = '<video controls playsinline preload="metadata"'
       + (poster ? ' poster="'+poster+'"' : '') + ' src="'+url+'">'
-      + (caps ? '<track kind="captions" src="'+caps+'" srclang="en" label="English" default>' : '')
+      + (caps ? '<track kind="captions" src="'+caps+'" srclang="en" label="English">' : '')
       + '</video>';
   } else {
     box.innerHTML = '<iframe src="'+url+'" title="RONClosing product walkthrough" '
