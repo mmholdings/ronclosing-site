@@ -37,7 +37,14 @@ const COLS = ['ts', 'role', 'name', 'email', 'phone', 'company', 'zip', 'commiss
 if (flag('json')) {
   console.log(JSON.stringify(rows, null, 2));
 } else if (flag('csv')) {
-  const esc = v => { const s = String(v == null ? '' : v); return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
+  // A cell starting with = + - @ tab or CR is executed as a formula by Excel and
+  // Sheets. Someone can put =cmd|'/c calc'!A1 in the name field and it runs when
+  // you open the export. Prefix with an apostrophe to neutralise it.
+  const esc = v => {
+    let s = String(v == null ? '' : v);
+    if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+    return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+  };
   console.log(COLS.join(','));
   rows.forEach(r => console.log(COLS.map(c => esc(r[c])).join(',')));
 } else {

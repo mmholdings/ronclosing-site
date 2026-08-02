@@ -39,10 +39,42 @@ const TYPES = {
   '.xml': 'application/xml; charset=utf-8',
 };
 
-const json = (res, obj, code = 200) =>
-  res.writeHead(code, { 'Content-Type': TYPES['.json'] }).end(JSON.stringify(obj));
+// Applied to every response. CSP allows Google Fonts (the only external origin
+// the page uses) and inline style/script, which this single-file page relies on.
+const SECURITY_HEADERS = {
+  'X-Content-Type-Options': 'nosniff',
+  'X-Frame-Options': 'SAMEORIGIN',
+  'Referrer-Policy': 'strict-origin-when-cross-origin',
+  'Strict-Transport-Security': 'max-age=31536000; includeSubDomains',
+  'Permissions-Policy': 'geolocation=(), microphone=(), camera=(), payment=(), usb=()',
+  'Content-Security-Policy': [
+    "default-src 'self'",
+    "script-src 'self' 'unsafe-inline'",
+    "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+    "font-src 'self' https://fonts.gstatic.com",
+    "img-src 'self' data:",
+    "media-src 'self' https:",
+    "frame-src https://www.youtube.com https://player.vimeo.com",
+    "connect-src 'self'",
+    "form-action 'self'",
+    "base-uri 'self'",
+    "frame-ancestors 'self'",
+    "object-src 'none'",
+  ].join('; '),
+};
+const head = (extra) => Object.assign({}, SECURITY_HEADERS, extra);
+
+const json = (res, obj, code = 200) => {
+  if (res.headersSent || res.writableEnded) return;
+  res.writeHead(code, head({ 'Content-Type': TYPES['.json'], 'Cache-Control': 'no-store' }))
+     .end(JSON.stringify(obj));
+};
 
 const ROLES = new Set(['notary', 'title', 'lender']);
+const isPlainObject = v => !!v && typeof v === 'object' && !Array.isArray(v);
+// Only accept primitives for form fields. An object or array here means either a
+// malformed client or someone probing — never a real submission.
+const isScalar = v => v == null || typeof v === 'string' || typeof v === 'number';
 const EMAIL = /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i;
 const ZIP = /^\d{5}(-\d{4})?$/;
 // Florida commission numbers are two letters + six digits (e.g. HH 407066).
@@ -52,21 +84,41 @@ const digits = v => String(v || '').replace(/\D/g, '');
 // strip control characters only — never mangle real names, counties, or phone formats
 const clean = (v, max) => String(v == null ? '' : v).replace(/[\x00-\x1F\x7F]/g, '').trim().slice(0, max || 200);
 
-// crude per-IP throttle so the form can't be hammered
-const hits = new Map();
-function throttled(ip) {
-  const now = Date.now(), win = 60 * 60 * 1000;
-  const list = (hits.get(ip) || []).filter(t => now - t < win);
+// Per-IP throttle. Two separate budgets: a loose one on total attempts so the
+// endpoint can't be hammered, and a tight one on *accepted* submissions so a
+// single IP can't flood the lead list. The previous single 10/hour budget
+// counted validation failures, so a user who fumbled the form a few times was
+// locked out for an hour.
+const ATTEMPTS = new Map(), ACCEPTED = new Map();
+const WINDOW = 60 * 60 * 1000;
+const MAX_ATTEMPTS = 40;
+const MAX_ACCEPTED = 5;
+function bump(map, ip, cap) {
+  const now = Date.now();
+  const list = (map.get(ip) || []).filter(t => now - t < WINDOW);
   list.push(now);
-  hits.set(ip, list);
-  if (hits.size > 5000) hits.clear();
-  return list.length > 10;
+  map.set(ip, list);
+  if (map.size > 5000) map.clear();
+  return list.length > cap;
+}
+function peek(map, ip, cap) {
+  const now = Date.now();
+  return (map.get(ip) || []).filter(t => now - t < WINDOW).length >= cap;
 }
 
 const server = http.createServer((req, res) => {
+  try { handle(req, res); }
+  catch (e) {
+    console.error('unhandled request error:', e && e.stack || e);
+    // never leak a stack trace to the client
+    if (!res.headersSent) json(res, { error: 'Something went wrong. Please try again.' }, 500);
+  }
+});
+
+function handle(req, res) {
   let p;
   try { p = decodeURIComponent(new URL(req.url, 'http://x').pathname); }
-  catch (_) { return res.writeHead(400).end('Bad request'); }
+  catch (_) { return res.writeHead(400, head()).end('Bad request'); }
 
   const ip = (req.headers['x-forwarded-for'] || '').split(',')[0].trim() || req.socket.remoteAddress || '';
 
@@ -76,17 +128,40 @@ const server = http.createServer((req, res) => {
   // ---- signup capture ----
   if (p === '/api/signup') {
     if (req.method !== 'POST') return json(res, { error: 'Method not allowed' }, 405);
-    if (throttled(ip)) return json(res, { error: 'Too many submissions. Please try again later.' }, 429);
+    if (bump(ATTEMPTS, ip, MAX_ATTEMPTS)) return json(res, { error: 'Too many attempts. Please try again later.' }, 429);
+    if (peek(ACCEPTED, ip, MAX_ACCEPTED)) return json(res, { error: 'Too many submissions. Please try again later.' }, 429);
 
-    let body = '';
-    req.on('data', c => { body += c; if (body.length > 8000) req.destroy(); });
+    let body = '', tooBig = false;
+    req.on('error', () => {});           // a client abort must never reach the top level
+    req.on('data', c => {
+      if (tooBig) return;
+      body += c;
+      if (body.length > 8000) {
+        tooBig = true;
+        json(res, { error: 'That submission is too large.' }, 413);
+        req.destroy();
+      }
+    });
     req.on('end', () => {
+      if (tooBig) return;
       let d;
       try { d = JSON.parse(body); } catch (_) { return json(res, { error: 'Invalid request.' }, 400); }
+      // A null, array, string or number body used to throw here and take the
+      // whole process down. Reject anything that is not a plain object.
+      if (!isPlainObject(d)) return json(res, { error: 'Invalid request.' }, 400);
+
+      const FIELDS = ['role', 'name', 'email', 'phone', 'company', 'zip', 'commission', 'volume'];
+      for (const f of FIELDS) {
+        if (!isScalar(d[f])) return json(res, { error: 'Invalid request.' }, 400);
+      }
+
+      // Unknown roles previously stored as 'unknown' AND skipped the notary
+      // checks entirely — a validation bypass. Reject them outright.
+      if (!ROLES.has(d.role)) return json(res, { error: 'Invalid account type.' }, 400);
+      const role = d.role;
 
       const email = clean(d.email, 160).toLowerCase();
       const name = clean(d.name, 120);
-      const role = ROLES.has(d.role) ? d.role : 'unknown';
       const phone = clean(d.phone, 40);
       const zip = clean(d.zip, 10);
       const commission = clean(d.commission, 12).toUpperCase().replace(/^([A-Z]{2}) ?(\d{6})$/, '$1 $2');
@@ -117,7 +192,9 @@ const server = http.createServer((req, res) => {
 
       fs.appendFile(LEADS, JSON.stringify(rec) + '\n', err => {
         if (err) { console.error('lead write failed:', err.message); return json(res, { error: 'Could not save. Please email hello@ronclosing.com.' }, 500); }
+        bump(ACCEPTED, ip, MAX_ACCEPTED);
         console.log(`signup: ${role} ${email}`);
+        notify(rec);
         json(res, { ok: true });
       });
     });
@@ -136,37 +213,61 @@ const server = http.createServer((req, res) => {
   }
 
   if (p === '/robots.txt')
-    return res.writeHead(200, { 'Content-Type': TYPES['.txt'] })
+    return res.writeHead(200, head({ 'Content-Type': TYPES['.txt'] }))
       .end(`User-agent: *\nAllow: /\nDisallow: /api/\n\nSitemap: ${SITE}/sitemap.xml\n`);
 
   if (p === '/sitemap.xml')
-    return res.writeHead(200, { 'Content-Type': TYPES['.xml'] })
+    return res.writeHead(200, head({ 'Content-Type': TYPES['.xml'] }))
       .end(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url><loc>${SITE}/</loc><changefreq>weekly</changefreq><priority>1.0</priority></url>\n</urlset>`);
 
   // ---- static ----
   if (p === '/' || p === '') p = '/index.html';
   const file = path.join(ROOT, path.normalize(p));
-  if (!file.startsWith(ROOT)) return res.writeHead(403).end('Forbidden');
+  if (!file.startsWith(ROOT)) return res.writeHead(403, head()).end('Forbidden');
   if (/^(server|leads|package(-lock)?)\.js(on)?$|^signups\.jsonl$|\.env/i.test(path.basename(file)))
-    return res.writeHead(404).end('Not found');
+    return res.writeHead(404, head()).end('Not found');
 
   fs.readFile(file, (err, data) => {
     if (err) {
       // unknown path -> serve the landing page, but as a hard 404
       return fs.readFile(path.join(ROOT, 'index.html'), (e2, home) =>
-        e2 ? res.writeHead(404, { 'Content-Type': TYPES['.txt'] }).end('Not found')
-           : res.writeHead(404, { 'Content-Type': TYPES['.html'] }).end(inject(home)));
+        e2 ? res.writeHead(404, head({ 'Content-Type': TYPES['.txt'] })).end('Not found')
+           : res.writeHead(404, head({ 'Content-Type': TYPES['.html'] })).end(inject(home)));
     }
     const ext = path.extname(file).toLowerCase();
     const out = ext === '.html' ? inject(data) : data;
-    res.writeHead(200, {
+    res.writeHead(200, head({
       'Content-Type': TYPES[ext] || 'application/octet-stream',
       'Cache-Control': ext === '.html' ? 'no-cache' : 'public, max-age=86400',
-      'X-Content-Type-Options': 'nosniff', 'X-Frame-Options': 'SAMEORIGIN',
-      'Referrer-Policy': 'strict-origin-when-cross-origin',
-    }).end(out);
+    })).end(out);
   });
-});
+}
+
+// A captured lead that nobody is told about is a lost lead. Set NOTIFY_WEBHOOK
+// to a Slack / Teams / Zapier / Make incoming-webhook URL and every signup is
+// posted there immediately. No-ops silently when unset, and a failure here can
+// never affect the visitor's submission.
+const NOTIFY_WEBHOOK = (process.env.NOTIFY_WEBHOOK || '').trim();
+function notify(rec) {
+  if (!NOTIFY_WEBHOOK) return;
+  let u; try { u = new URL(NOTIFY_WEBHOOK); } catch (_) { return console.error('NOTIFY_WEBHOOK is not a valid URL'); }
+  if (u.protocol !== 'https:') return console.error('NOTIFY_WEBHOOK must be https');
+  const label = { title: 'Title & Escrow', lender: 'Lender', notary: 'Loan Signing Agent' }[rec.role] || rec.role;
+  const lines = [`*New ${label} signup* — ronclosing.com`, `${rec.name} <${rec.email}> · ${rec.phone}`];
+  if (rec.company) lines.push(`Company: ${rec.company}`);
+  if (rec.volume) lines.push(`Closings/mo: ${rec.volume}`);
+  if (rec.zip) lines.push(`ZIP: ${rec.zip}`);
+  if (rec.commission) lines.push(`Commission: ${rec.commission}`);
+  const payload = JSON.stringify({ text: lines.join('\n') });
+  const req2 = require('https').request(u, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'Content-Length': Buffer.byteLength(payload) },
+    timeout: 8000,
+  }, r => { r.resume(); if (r.statusCode >= 300) console.error('notify webhook returned', r.statusCode); });
+  req2.on('timeout', () => req2.destroy());
+  req2.on('error', e => console.error('notify webhook failed:', e.message));
+  req2.end(payload);
+}
 
 // Hand APP_URL to the page so the modal can link into the app once it exists.
 function inject(buf) {
@@ -177,6 +278,21 @@ function inject(buf) {
     `window.__VIDEO_POSTER__ = ${JSON.stringify(VIDEO_POSTER)};\n` +
     `window.__SIGNIN_URL__ = ${JSON.stringify(SIGNIN_URL)};\nvar APP_URL`);
 }
+
+// A malformed HTTP request (bad headers, oversized request line) otherwise
+// surfaces as an uncaught 'clientError' and can take the listener down.
+server.on('clientError', (err, socket) => {
+  if (socket.writable) socket.end('HTTP/1.1 400 Bad Request\r\nConnection: close\r\n\r\n');
+  else socket.destroy();
+});
+server.headersTimeout = 20000;
+server.requestTimeout = 30000;
+
+// Last line of defence. A single unhandled throw used to end the process and
+// take the site offline until Railway restarted it.
+process.on('uncaughtException', e => console.error('uncaughtException:', e && e.stack || e));
+process.on('unhandledRejection', e => console.error('unhandledRejection:', e && e.stack || e));
+process.on('SIGTERM', () => server.close(() => process.exit(0)));
 
 server.listen(PORT, '0.0.0.0', () =>
   console.log(`RONClosing site on :${PORT} — mode: ${APP_URL ? 'app-linked' : 'lead capture'}, data: ${DATA_DIR}`));

@@ -41,6 +41,8 @@
   --container:1400px; --gutter:48px;
 }
 html{scroll-behavior:smooth}
+:focus-visible{outline:2px solid #0046FA;outline-offset:2px;border-radius:2px}
+.dark :focus-visible,.panel :focus-visible,footer :focus-visible,.nav :focus-visible{outline-color:#7FA3FF}
 body{font-family:var(--sans);background:var(--paper);color:var(--txt);line-height:1.6;-webkit-font-smoothing:antialiased;font-size:16px}
 .wrap{max-width:var(--container);margin:0 auto;padding:0 var(--gutter)}
 @media(max-width:720px){:root{--gutter:20px}}
@@ -50,6 +52,7 @@ h1{font-size:clamp(38px,5.4vw,69px);font-weight:800;line-height:1.04}
 h2{font-size:clamp(28px,3.4vw,38px);font-weight:600;line-height:1.14}
 h3{font-size:clamp(22px,2.4vw,31px);font-weight:700;line-height:1.2}
 h4{font-size:19px;font-weight:700;letter-spacing:-.015em}
+.pcard h3,.uses h3,.step h3,.qa h3,.strip3 .it h3,footer h3{font-size:19px;font-weight:700;letter-spacing:-.015em;line-height:1.35}
 p{font-size:16.5px}
 .eyebrow{font-size:12px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--blue);margin-bottom:16px}
 .dark{background:var(--ink);color:#C6CBD6}
@@ -114,7 +117,7 @@ p{font-size:16.5px}
 .pgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
 @media(max-width:900px){.pgrid{grid-template-columns:1fr}}
 .pcard{border:1px solid rgba(255,255,255,.16);border-radius:8px;padding:28px}
-.pcard h4{color:#fff;font-size:19px;margin-bottom:18px}
+.pcard h3{color:#fff;font-size:19px;margin-bottom:18px}
 .pcard .sa{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:#7C8496;font-weight:600;margin-bottom:6px}
 .pcard .amt{font-size:38px;font-weight:800;color:#fff;letter-spacing:-.03em;line-height:1}
 .pcard .per{font-size:14px;color:#8C94A6;margin-top:6px}
@@ -131,7 +134,7 @@ section{padding:80px 0}
 /* dark pricing strip */
 .strip3{display:grid;grid-template-columns:repeat(3,1fr);gap:36px;margin-top:44px}
 @media(max-width:860px){.strip3{grid-template-columns:1fr;gap:26px}}
-.strip3 .it h4{margin-bottom:8px}
+.strip3 .it h3{margin-bottom:8px}
 .strip3 .it p{font-size:15px;color:#AEB6C6}
 
 /* compliance bar */
@@ -151,7 +154,9 @@ section{padding:80px 0}
 
 /* audience split */
 .split{display:grid;grid-template-columns:1fr 1fr;gap:26px}
+.split>*{min-width:0}
 @media(max-width:900px){.split{grid-template-columns:1fr}}
+@media(max-width:420px){.aud{padding:26px 20px}.btn{white-space:normal;text-align:center;line-height:1.25}}
 .aud{background:#fff;border:1px solid var(--line);border-radius:8px;padding:38px}
 .aud.hi{border-color:var(--blue);box-shadow:0 0 0 1px var(--blue)}
 .aud .tag{display:inline-block;font-size:11.5px;font-weight:600;letter-spacing:.13em;text-transform:uppercase;
@@ -166,7 +171,7 @@ section{padding:80px 0}
 /* use cases */
 .uses{display:grid;grid-template-columns:repeat(3,1fr);gap:34px}
 @media(max-width:940px){.uses{grid-template-columns:1fr}}
-.uses h4{margin-bottom:16px;padding-bottom:14px;border-bottom:2px solid var(--ink)}
+.uses h3{margin-bottom:16px;padding-bottom:14px;border-bottom:2px solid var(--ink)}
 .uses ul{list-style:none}
 .uses li{font-size:15.5px;padding:9px 0;border-bottom:1px solid var(--line);color:var(--txt)}
 .uses li:last-child{border:0}
@@ -178,7 +183,7 @@ section{padding:80px 0}
 .step{position:relative;padding-top:54px}
 .step::before{counter-increment:s;content:counter(s);position:absolute;top:0;left:0;width:38px;height:38px;border-radius:4px;
   display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px;color:#F9F9F7;background:var(--blue)}
-.step h4{margin-bottom:9px}
+.step h3{margin-bottom:9px}
 .step p{font-size:15px;color:var(--txt-2)}
 
 /* pricing tiers */
@@ -197,7 +202,7 @@ section{padding:80px 0}
 /* faq */
 .faq{max-width:820px;margin:0 auto}
 .qa{border-bottom:1px solid var(--line);padding:26px 0}
-.qa h4{margin-bottom:10px}
+.qa h3{margin-bottom:10px}
 .qa p{font-size:16px;color:var(--txt)}
 
 /* footer */
@@ -205,9 +210,12 @@ footer{background:var(--ink);color:#8C94A6;padding:64px 0 36px}
 .fcols{display:grid;grid-template-columns:1.8fr 1fr 1fr 1fr;gap:38px;margin-bottom:44px}
 @media(max-width:860px){.fcols{grid-template-columns:1fr 1fr}}
 footer img{height:29px;margin-bottom:16px}
-footer h5{font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:#fff;margin-bottom:14px;font-weight:600}
+footer h3{font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:#fff;margin-bottom:14px;font-weight:600}
 footer a{display:block;font-size:14.5px;color:#8C94A6;text-decoration:none;margin-bottom:10px}
 footer a:hover{color:#fff}
+footer .flink{display:block;font-size:14.5px;color:#8C94A6;background:none;border:0;padding:0;margin-bottom:10px;font-family:inherit;text-align:left;cursor:pointer}
+footer .flink:hover{color:#fff}
+.linkish{background:none;border:0;padding:0;font:inherit;cursor:pointer;text-decoration:underline}
 .legal{border-top:1px solid var(--line-d);padding-top:28px;font-size:12.5px;color:#666F80;line-height:1.7}
 .legal p{font-size:12.5px;margin-bottom:10px}
 .legal b{color:#98A1B2}
@@ -292,9 +300,9 @@ footer a:hover{color:#fff}
     </div>
   </div>
   <div class="pgrid">
-    <div class="pcard"><h4>Seller packet</h4><div class="sa">Starts at</div><div class="amt">$75</div><div class="per">Deed, affidavits, 1099-S. 10&ndash;30 pages. Two witnesses handled.</div></div>
-    <div class="pcard"><h4>Buyer packet</h4><div class="sa">Starts at</div><div class="amt">$125</div><div class="per">Full purchase package. 80&ndash;120 pages, mortgage and deed.</div></div>
-    <div class="pcard"><h4>Refinance</h4><div class="sa">Starts at</div><div class="amt">$150</div><div class="per">100&ndash;150 pages. Right of rescission dated and tracked.</div></div>
+    <div class="pcard"><h3>Seller packet</h3><div class="sa">Starts at</div><div class="amt">$75</div><div class="per">Deed, affidavits, 1099-S. 10&ndash;30 pages. Two witnesses handled.</div></div>
+    <div class="pcard"><h3>Buyer packet</h3><div class="sa">Starts at</div><div class="amt">$125</div><div class="per">Full purchase package. 80&ndash;120 pages, mortgage and deed.</div></div>
+    <div class="pcard"><h3>Refinance</h3><div class="sa">Starts at</div><div class="amt">$150</div><div class="per">100&ndash;150 pages. Right of rescission dated and tracked.</div></div>
   </div>
   <div class="more"><a href="#pricing">See full pricing details &rsaquo;</a></div>
 </div></div></div>
@@ -376,7 +384,7 @@ footer a:hover{color:#fff}
   </div>
   <div class="uses">
     <div>
-      <h4>Refinance</h4>
+      <h3>Refinance</h3>
       <ul>
         <li>Conventional and cash-out refinances</li>
         <li>Right of rescission dated and tracked</li>
@@ -386,7 +394,7 @@ footer a:hover{color:#fff}
       </ul>
     </div>
     <div>
-      <h4>Buyer packet</h4>
+      <h3>Buyer packet</h3>
       <ul>
         <li>Full purchase closing packages</li>
         <li>Mortgage, note, and lender affidavits</li>
@@ -396,7 +404,7 @@ footer a:hover{color:#fff}
       </ul>
     </div>
     <div>
-      <h4>Seller packet</h4>
+      <h3>Seller packet</h3>
       <ul>
         <li>Deed with two subscribing witnesses</li>
         <li>Seller affidavits and 1099-S</li>
@@ -414,10 +422,10 @@ footer a:hover{color:#fff}
     <h2>Order to executed package in four steps</h2>
   </div>
   <div class="steps">
-    <div class="step"><h4>Upload the package</h4><p>Drop the closing documents and signer details. Tag which documents need a notarial certificate and which act each one takes.</p></div>
-    <div class="step"><h4>Pick the closing type</h4><p>Remote, hybrid, or in person. The platform matches an available commissioned Florida notary and confirms witnesses if a deed is in the stack.</p></div>
-    <div class="step"><h4>Identity and execution</h4><p>Credential analysis and identity proofing run before the session opens. Signing is guided page by page, and the session is recorded end to end.</p></div>
-    <div class="step"><h4>Package and audit trail</h4><p>You get the executed, tamper-evident package back, with the journal entry and recording retained ten years and exportable on demand.</p></div>
+    <div class="step"><h3>Upload the package</h3><p>Drop the closing documents and signer details. Tag which documents need a notarial certificate and which act each one takes.</p></div>
+    <div class="step"><h3>Pick the closing type</h3><p>Remote, hybrid, or in person. The platform matches an available commissioned Florida notary and confirms witnesses if a deed is in the stack.</p></div>
+    <div class="step"><h3>Identity and execution</h3><p>Credential analysis and identity proofing run before the session opens. Signing is guided page by page, and the session is recorded end to end.</p></div>
+    <div class="step"><h3>Package and audit trail</h3><p>You get the executed, tamper-evident package back, with the journal entry and recording retained ten years and exportable on demand.</p></div>
   </div>
 </div></section>
 
@@ -462,20 +470,20 @@ footer a:hover{color:#fff}
       </ul>
     </div>
   </div>
-  <p style="text-align:center;margin-top:28px;font-size:15px;color:var(--txt-2)">Closing at volume? <a href="#" onclick="openRole('title');return false" style="color:var(--blue);font-weight:500">Ask about committed county coverage</a> and a named notary bench.</p>
+  <p style="text-align:center;margin-top:28px;font-size:15px;color:var(--txt-2)">Closing at volume? <button type="button" class="linkish" onclick="openRole('title')" style="color:var(--blue);font-weight:500">Ask about committed county coverage</button> and a named notary bench.</p>
   <p style="text-align:center;margin-top:32px;font-size:14.5px;color:var(--txt-2)">Fla. Stat. §117.05 caps a traditional notarial act at $10 and §117.275 caps an online act at $25. Platform, travel, and closing-service fees are separate charges and are itemized as such.</p>
 </div></section>
 
 <section class="bone" id="faq"><div class="wrap">
   <div class="center"><div class="eyebrow">Questions</div><h2>Frequently asked</h2></div>
   <div class="faq">
-    <div class="qa"><h4>Can a Florida real estate closing be done remotely?</h4><p>Yes. Florida authorizes remote online notarization under Fla. Stat. §117.225, and a mortgage, deed, or seller package can be executed in a recorded live audio-video session. Whether a <i>specific</i> file can close remotely depends on the lender's investor guidelines, the title underwriter, and the county recorder's e-recording policy &mdash; we confirm all three before scheduling.</p></div>
-    <div class="qa"><h4>Can the borrower or seller be outside Florida?</h4><p>Yes. The signer may appear from anywhere by live two-way audio-video. The notary must be physically located in Florida at the time of the act &mdash; remote online notarization changes where the signer may be, not the notary.</p></div>
-    <div class="qa"><h4>What is a hybrid closing?</h4><p>A hybrid closing splits the package: disclosures and non-notarized documents are e-signed in advance, and only the documents requiring a notarial certificate &mdash; typically the mortgage and any affidavits &mdash; are executed in a remote or in-person session. It shortens the appointment and cuts printing substantially.</p></div>
-    <div class="qa"><h4>Do Florida deeds still need witnesses in a remote closing?</h4><p>Yes. Fla. Stat. §689.01 requires two subscribing witnesses on a conveyance of an interest in Florida real property. How witnesses participate in a remote session has to be arranged before the appointment rather than discovered at it, which is why the platform flags it when a deed is in the package.</p></div>
-    <div class="qa"><h4>How long are closing session recordings retained?</h4><p>At least ten years from the date of the notarial act, along with the electronic journal entry, as Fla. Stat. §117.245 requires. Both are exportable for any file on request.</p></div>
-    <div class="qa"><h4>Does RONClosing handle general notary work?</h4><p>No. RONClosing is built for real estate closings &mdash; purchases, refinances, seller packages, HELOCs, reverse mortgages, and commercial transactions. For a single document or a general notarial act, a mobile or online notary is the right fit; you can find one in the <a href="https://www.statenotaryagent.com" target="_blank" rel="noopener" style="color:var(--blue)">Florida notary register</a>.</p></div>
-    <div class="qa"><h4>What does a signing agent need to take closings?</h4><p>An active Florida notary commission, and for remote work a current online notary registration with the required RON bond and E&amp;O coverage. Most title clients also require a recent background screening.</p></div>
+    <div class="qa"><h3>Can a Florida real estate closing be done remotely?</h3><p>Yes. Florida authorizes remote online notarization under Fla. Stat. §117.225, and a mortgage, deed, or seller package can be executed in a recorded live audio-video session. Whether a <i>specific</i> file can close remotely depends on the lender's investor guidelines, the title underwriter, and the county recorder's e-recording policy &mdash; we confirm all three before scheduling.</p></div>
+    <div class="qa"><h3>Can the borrower or seller be outside Florida?</h3><p>Yes. The signer may appear from anywhere by live two-way audio-video. The notary must be physically located in Florida at the time of the act &mdash; remote online notarization changes where the signer may be, not the notary.</p></div>
+    <div class="qa"><h3>What is a hybrid closing?</h3><p>A hybrid closing splits the package: disclosures and non-notarized documents are e-signed in advance, and only the documents requiring a notarial certificate &mdash; typically the mortgage and any affidavits &mdash; are executed in a remote or in-person session. It shortens the appointment and cuts printing substantially.</p></div>
+    <div class="qa"><h3>Do Florida deeds still need witnesses in a remote closing?</h3><p>Yes. Fla. Stat. §689.01 requires two subscribing witnesses on a conveyance of an interest in Florida real property. How witnesses participate in a remote session has to be arranged before the appointment rather than discovered at it, which is why the platform flags it when a deed is in the package.</p></div>
+    <div class="qa"><h3>How long are closing session recordings retained?</h3><p>At least ten years from the date of the notarial act, along with the electronic journal entry, as Fla. Stat. §117.245 requires. Both are exportable for any file on request.</p></div>
+    <div class="qa"><h3>Does RONClosing handle general notary work?</h3><p>No. RONClosing is built for real estate closings &mdash; purchases, refinances, seller packages, HELOCs, reverse mortgages, and commercial transactions. For a single document or a general notarial act, a mobile or online notary is the right fit; you can find one in the <a href="https://www.statenotaryagent.com" target="_blank" rel="noopener" style="color:var(--blue)">Florida notary register</a>.</p></div>
+    <div class="qa"><h3>What does a signing agent need to take closings?</h3><p>An active Florida notary commission, and for remote work a current online notary registration with the required RON bond and E&amp;O coverage. Most title clients also require a recent background screening.</p></div>
   </div>
 </div></section>
 
@@ -494,11 +502,11 @@ footer a:hover{color:#fff}
       <img src="/logo.png" alt="RONClosing">
       <p style="font-size:14.5px;color:#8C94A6;max-width:36ch">Remote, hybrid, and in-person real estate closings for Florida title companies, escrow officers, and lenders.</p>
     </div>
-    <div><h5>Closings</h5>
+    <div><h3>Closings</h3>
       <a href="#closings">Remote closing</a><a href="#closings">Hybrid closing</a><a href="#closings">In-person signing</a><a href="#pricing">Pricing</a></div>
-    <div><h5>Who it's for</h5>
-      <a href="#" onclick="openRole('title');return false">Title &amp; escrow</a><a href="#" onclick="openRole('lender');return false">Lenders</a><a href="#" onclick="openRole('notary');return false">Loan signing agents</a></div>
-    <div><h5>Resources</h5>
+    <div><h3>Who it's for</h3>
+      <button type="button" class="flink" onclick="openRole('title')">Title &amp; escrow</button><button type="button" class="flink" onclick="openRole('lender')">Lenders</button><button type="button" class="flink" onclick="openRole('notary')">Loan signing agents</button></div>
+    <div><h3>Resources</h3>
       <a href="#faq">FAQ</a>
       <a href="https://www.statenotaryagent.com/articles" target="_blank" rel="noopener">Florida notary articles</a>
       <a href="https://www.statenotaryagent.com" target="_blank" rel="noopener">Find a Florida notary</a>
@@ -569,15 +577,15 @@ var picked = "title";
 
 function renderRoles(){
   document.getElementById("roles").innerHTML = ROLES.map(function(r){
-    return '<button class="role'+(r.id===picked?' on':'')+'" onclick="pick(\''+r.id+'\')">'+r.icon+'<b>'+r.label+'</b></button>';
+    return '<button type="button" class="role'+(r.id===picked?' on':'')+'" aria-pressed="'+(r.id===picked)+'" onclick="pick(\''+r.id+'\')">'+r.icon+'<b>'+r.label+'</b></button>';
   }).join("");
 }
 
 function fieldHtml(f){
-  if(f==="zip") return '<div class="fld"><label>ZIP code</label><input name="zip" required inputmode="numeric" autocomplete="postal-code" maxlength="10" pattern="\\d{5}(-\\d{4})?" title="5-digit ZIP, e.g. 32773" placeholder="32773"></div>';
-  if(f==="commission") return '<div class="fld"><label>FL notary commission number</label><input name="commission" required maxlength="12" pattern="[A-Za-z]{2} ?\\d{6}" title="Two letters and six digits, e.g. HH 407066" placeholder="HH 407066"></div>';
-  if(f==="company") return '<div class="fld"><label>Company</label><input name="company" required placeholder="Company name"></div>';
-  if(f==="volume") return '<div class="fld"><label>Closings per month</label><select name="volume" required><option value="">Select&hellip;</option><option>1&ndash;10</option><option>11&ndash;50</option><option>51&ndash;200</option><option>200+</option></select></div>';
+  if(f==="zip") return '<div class="fld"><label for="f-zip">ZIP code</label><input id="f-zip" name="zip" required inputmode="numeric" autocomplete="postal-code" maxlength="10" pattern="\\d{5}(-\\d{4})?" title="5-digit ZIP, e.g. 32773" placeholder="32773"></div>';
+  if(f==="commission") return '<div class="fld"><label for="f-commission">FL notary commission number</label><input id="f-commission" name="commission" required autocomplete="off" maxlength="12" pattern="[A-Za-z]{2} ?\\d{6}" title="Two letters and six digits, e.g. HH 407066" placeholder="HH 407066"></div>';
+  if(f==="company") return '<div class="fld"><label for="f-company">Company</label><input id="f-company" name="company" required autocomplete="organization" placeholder="Company name"></div>';
+  if(f==="volume") return '<div class="fld"><label for="f-volume">Closings per month</label><select id="f-volume" name="volume" required><option value="">Select&hellip;</option><option>1&ndash;10</option><option>11&ndash;50</option><option>51&ndash;200</option><option>200+</option></select></div>';
   return "";
 }
 
@@ -593,14 +601,14 @@ function renderPanel(){
   }
 
   p.innerHTML = '<h4>'+r.title+'</h4><p class="pd">'+r.blurb+'</p>'
-    + '<div class="err" id="err"></div>'
+    + '<div class="err" id="err" role="alert"></div>'
     + '<form id="frm" onsubmit="return submitForm(event)">'
     + '<div class="f2">'
-    +   '<div class="fld"><label>Full name</label><input name="name" required placeholder="Jane Smith"></div>'
-    +   '<div class="fld"><label>Email</label><input name="email" type="email" required placeholder="jane@example.com"></div>'
+    +   '<div class="fld"><label for="f-name">Full name</label><input id="f-name" name="name" required autocomplete="name" placeholder="Jane Smith"></div>'
+    +   '<div class="fld"><label for="f-email">Email</label><input id="f-email" name="email" type="email" required autocomplete="email" placeholder="jane@example.com"></div>'
     + '</div>'
     + '<div class="f2">'
-    +   '<div class="fld"><label>Phone</label><input name="phone" type="tel" required autocomplete="tel" placeholder="(407) 555-0100"></div>'
+    +   '<div class="fld"><label for="f-phone">Phone</label><input id="f-phone" name="phone" type="tel" required autocomplete="tel" placeholder="(407) 555-0100"></div>'
     +   r.fields.map(fieldHtml).slice(0,1).join("")
     + '</div>'
     + r.fields.map(fieldHtml).slice(1).join("")
@@ -609,11 +617,32 @@ function renderPanel(){
     + '<p class="note">We\'ll email you as soon as your account is provisioned. No spam, and we never sell your information.</p>';
 }
 
-function pick(id){ picked=id; renderRoles(); renderPanel(); }
+function pick(id){ picked=id; renderRoles(); renderPanel();
+  var b=document.querySelector('.role[aria-pressed="true"]'); if(b) b.focus(); }
+
+var lastFocus = null;
+function focusables(){
+  return [].slice.call(document.querySelectorAll(
+    '#ov a[href], #ov button:not([disabled]), #ov input:not([disabled]), #ov select:not([disabled])'))
+    .filter(function(el){ return el.offsetWidth || el.offsetHeight || el.getClientRects().length; });
+}
 function openRole(id){ if(id){picked=id;} renderRoles(); renderPanel();
-  document.getElementById("ov").classList.add("on"); document.body.style.overflow="hidden"; }
-function closeRole(){ document.getElementById("ov").classList.remove("on"); document.body.style.overflow=""; }
-document.addEventListener("keydown",function(e){ if(e.key==="Escape") closeRole(); });
+  lastFocus = document.activeElement;
+  document.getElementById("ov").classList.add("on"); document.body.style.overflow="hidden";
+  var f = focusables(); if(f.length) f[0].focus(); }
+function closeRole(){ var ov=document.getElementById("ov");
+  if(!ov.classList.contains("on")) return;
+  ov.classList.remove("on"); document.body.style.overflow="";
+  if(lastFocus && lastFocus.focus) lastFocus.focus(); lastFocus=null; }
+document.addEventListener("keydown",function(e){
+  if(e.key==="Escape"){ closeRole(); return; }
+  if(e.key!=="Tab") return;
+  if(!document.getElementById("ov").classList.contains("on")) return;
+  var f=focusables(); if(!f.length) return;
+  var first=f[0], last=f[f.length-1];
+  if(e.shiftKey && document.activeElement===first){ e.preventDefault(); last.focus(); }
+  else if(!e.shiftKey && document.activeElement===last){ e.preventDefault(); first.focus(); }
+});
 
 function submitForm(e){
   e.preventDefault();
