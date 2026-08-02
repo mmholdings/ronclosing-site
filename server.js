@@ -14,8 +14,9 @@ const APP_URL = (process.env.APP_URL || '').replace(/\/+$/, '');
 // Hero video. Set VIDEO_URL to an .mp4 (self-hosted or CDN) or a YouTube/Vimeo
 // embed URL and the hero slot renders it instead of the placeholder.
 // VIDEO_POSTER is an optional still frame for the mp4 case.
-const VIDEO_URL = (process.env.VIDEO_URL || '').trim();
-const VIDEO_POSTER = (process.env.VIDEO_POSTER || '').trim();
+const VIDEO_URL = (process.env.VIDEO_URL || '/media/ronclosing-explainer.mp4').trim();
+const VIDEO_POSTER = (process.env.VIDEO_POSTER || '/media/ronclosing-explainer-poster.jpg').trim();
+const VIDEO_CAPTIONS = (process.env.VIDEO_CAPTIONS || '/media/ronclosing-explainer.vtt').trim();
 
 // Sign-in destination. Clerk's account portal is already live on this domain,
 // so that is the default. Override with SIGNIN_URL, or it follows APP_URL
@@ -37,7 +38,14 @@ const TYPES = {
   '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg',
   '.webp': 'image/webp', '.ico': 'image/x-icon', '.txt': 'text/plain; charset=utf-8',
   '.xml': 'application/xml; charset=utf-8',
+  // Media. Without an explicit type these go out as octet-stream, and with
+  // X-Content-Type-Options: nosniff the browser refuses to play them.
+  '.mp4': 'video/mp4', '.webm': 'video/webm', '.m4v': 'video/x-m4v',
+  '.vtt': 'text/vtt; charset=utf-8', '.srt': 'application/x-subrip; charset=utf-8',
+  '.mp3': 'audio/mpeg', '.m4a': 'audio/mp4', '.wav': 'audio/wav',
 };
+// Streamed with Range support rather than buffered whole into memory.
+const STREAMABLE = new Set(['.mp4', '.webm', '.m4v', '.mp3', '.m4a', '.wav']);
 
 // Applied to every response. CSP allows Google Fonts (the only external origin
 // the page uses) and inline style/script, which this single-file page relies on.
@@ -227,6 +235,9 @@ function handle(req, res) {
   if (/^(server|leads|package(-lock)?)\.js(on)?$|^signups\.jsonl$|\.env/i.test(path.basename(file)))
     return res.writeHead(404, head()).end('Not found');
 
+  const ext0 = path.extname(file).toLowerCase();
+  if (STREAMABLE.has(ext0)) return streamMedia(req, res, file, ext0);
+
   fs.readFile(file, (err, data) => {
     if (err) {
       // unknown path -> serve the landing page, but as a hard 404
@@ -240,6 +251,54 @@ function handle(req, res) {
       'Content-Type': TYPES[ext] || 'application/octet-stream',
       'Cache-Control': ext === '.html' ? 'no-cache' : 'public, max-age=86400',
     })).end(out);
+  });
+}
+
+// Media is streamed, not buffered. Two reasons: a 4 MB file read into memory on
+// every request is needless pressure, and video seeking needs HTTP Range —
+// without a 206 Safari often refuses to play at all and scrubbing breaks
+// everywhere else.
+function streamMedia(req, res, file, ext) {
+  fs.stat(file, (err, st) => {
+    if (err || !st.isFile())
+      return res.writeHead(404, head({ 'Content-Type': TYPES['.txt'] })).end('Not found');
+
+    const type = TYPES[ext] || 'application/octet-stream';
+    const base = {
+      'Content-Type': type,
+      'Accept-Ranges': 'bytes',
+      'Cache-Control': 'public, max-age=2592000',
+    };
+    const range = req.headers.range;
+    let start = 0, end = st.size - 1, code = 200;
+
+    if (range) {
+      const m = /^bytes=(\d*)-(\d*)$/.exec(String(range).trim());
+      if (!m || (m[1] === '' && m[2] === ''))
+        return res.writeHead(416, head({ 'Content-Range': `bytes */${st.size}` })).end();
+      if (m[1] === '') {                       // suffix range: last N bytes
+        const n = parseInt(m[2], 10);
+        if (!Number.isFinite(n) || n <= 0)
+          return res.writeHead(416, head({ 'Content-Range': `bytes */${st.size}` })).end();
+        start = Math.max(0, st.size - n);
+      } else {
+        start = parseInt(m[1], 10);
+        if (m[2] !== '') end = Math.min(parseInt(m[2], 10), st.size - 1);
+      }
+      if (!Number.isFinite(start) || start > end || start >= st.size)
+        return res.writeHead(416, head({ 'Content-Range': `bytes */${st.size}` })).end();
+      code = 206;
+      base['Content-Range'] = `bytes ${start}-${end}/${st.size}`;
+    }
+
+    base['Content-Length'] = end - start + 1;
+    res.writeHead(code, head(base));
+    if (req.method === 'HEAD') return res.end();
+
+    const rs = fs.createReadStream(file, { start, end });
+    rs.on('error', () => res.destroy());
+    res.on('close', () => rs.destroy());
+    rs.pipe(res);
   });
 }
 
@@ -276,6 +335,7 @@ function inject(buf) {
     `<script>\nwindow.__APP_URL__ = ${JSON.stringify(APP_URL)};\n` +
     `window.__VIDEO_URL__ = ${JSON.stringify(VIDEO_URL)};\n` +
     `window.__VIDEO_POSTER__ = ${JSON.stringify(VIDEO_POSTER)};\n` +
+    `window.__VIDEO_CAPTIONS__ = ${JSON.stringify(VIDEO_CAPTIONS)};\n` +
     `window.__SIGNIN_URL__ = ${JSON.stringify(SIGNIN_URL)};\nvar APP_URL`);
 }
 

@@ -284,7 +284,7 @@ footer .flink:hover{color:#fff}
       <div class="ph">
         <div class="play"><svg width="26" height="26" viewBox="0 0 24 24" fill="#fff"><path d="M8 5v14l11-7z"/></svg></div>
         <b>See a closing run end to end</b>
-        <span>Order, identity, session, executed package &mdash; in about two minutes.</span>
+        <span>Order, identity, session, executed package &mdash; in about ninety seconds.</span>
       </div>
     </div>
   </div>
@@ -543,8 +543,11 @@ var SIGNIN_URL = window.__SIGNIN_URL__ || "https://accounts.ronclosing.com/sign-
   var box = document.getElementById("heroVideo");
   if(!box) return;
   if(/\.(mp4|webm|mov)(\?|$)/i.test(url)){
-    box.innerHTML = '<video controls playsinline preload="metadata"'
-      + (poster ? ' poster="'+poster+'"' : '') + ' src="'+url+'"></video>';
+    var caps = window.__VIDEO_CAPTIONS__ || "";
+    box.innerHTML = '<video controls playsinline preload="metadata" crossorigin="anonymous"'
+      + (poster ? ' poster="'+poster+'"' : '') + ' src="'+url+'">'
+      + (caps ? '<track kind="captions" src="'+caps+'" srclang="en" label="English" default>' : '')
+      + '</video>';
   } else {
     box.innerHTML = '<iframe src="'+url+'" title="RONClosing product walkthrough" '
       + 'allow="accelerometer; autoplay; clipboard-write; encrypted-media; picture-in-picture" '
